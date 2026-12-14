@@ -1,11 +1,11 @@
-# Panduan Instalasi KoreksiPG v1.0.0
+# Panduan Instalasi KoreksiPG v1.1.0
 
 KoreksiPG terdiri dari dua bagian:
 
 | Bagian | Isi | Dipasang di |
 |---|---|---|
 | **Backend** | 6 berkas: `appsscript.json`, `Kode.gs`, `Guru.gs`, `Admin.gs`, `Migrasi.gs`, `Setup.gs` | Google Apps Script (akun Google pemilik aplikasi) |
-| **Frontend** | Isi `koreksipg-frontend-v1.0.0.zip` (`index.html`, `css/`, `js/`, `icons/`, `manifest.json`, `sw.js`) | GitHub Pages |
+| **Frontend** | Isi `koreksipg-frontend-v1.1.0.zip` (`index.html`, `css/`, `js/`, `icons/`, `manifest.json`, `sw.js`) | GitHub Pages |
 
 Waktu pengerjaan: ±45–60 menit. Kerjakan di laptop.
 
@@ -30,18 +30,18 @@ Waktu pengerjaan: ±45–60 menit. Kerjakan di laptop.
 8. Tes: buka `URL/exec?ping` di browser. Hasilnya harus diawali `{"ok":true`.
 9. (Opsional, disarankan) Jalankan fungsi `pasangPemicu` sekali. Fungsi ini menghangatkan cache tiap 10 menit agar aplikasi terasa lebih cepat.
 
-> Setup otomatis membuat folder **📁 KoreksiPG** di Drive (berisi Lembar Jawaban, Bukti Donasi, QRIS, Cadangan) dan spreadsheet **🗃️ Database — KoreksiPG**. `setupAppEnvironment` aman dijalankan ulang; data dan sandi yang sudah ada tidak ditimpa.
+> Setup otomatis membuat folder **📁 KoreksiPG** di Drive (berisi Lembar Jawaban, Bukti Donasi, QRIS, Cadangan, Format Lembar Jawaban) dan spreadsheet **🗃️ Database — KoreksiPG**. `setupAppEnvironment` aman dijalankan ulang; data dan sandi yang sudah ada tidak ditimpa.
 
 ## B. Frontend (GitHub Pages)
 
-1. Ekstrak `koreksipg-frontend-v1.0.0.zip`. Folder hasil ekstrak yang berisi `index.html`, `css`, `js`, dan `icons` **adalah folder yang di-`git init`**. Jangan masuk lebih dalam, jangan naik satu level.
+1. Ekstrak `koreksipg-frontend-v1.1.0.zip`. Folder hasil ekstrak yang berisi `index.html`, `css`, `js`, dan `icons` **adalah folder yang di-`git init`**. Jangan masuk lebih dalam, jangan naik satu level.
 2. Buka `js/config.js` dengan Notepad. Ganti `GANTI_DENGAN_ID_DEPLOYMENT` sehingga `GAS_API_URL` berisi URL `/exec` Anda, lalu simpan.
 3. Buat repository **Public** di <https://github.com/new> (misalnya `koreksipg`). **Jangan** centang "Add a README".
 4. Di folder frontend, buka PowerShell (klik kolom alamat File Explorer → ketik `powershell` → Enter), lalu jalankan satu per satu:
    ```
    git init
    git add .
-   git commit -m "KoreksiPG v1.0.0"
+   git commit -m "KoreksiPG v1.1.0"
    git branch -M main
    git remote add origin https://github.com/USERNAME/koreksipg.git
    git push -u origin main
@@ -80,6 +80,8 @@ Waktu pengerjaan: ±45–60 menit. Kerjakan di laptop.
 
 Setelah koreksi gratis habis, muncul pop-up donasi. Guru transfer, lalu tekan **Sudah Transfer — Konfirmasi via WhatsApp**. WhatsApp terbuka dengan pesan berisi ID Guru dan ID Donasi.
 
+**Format lembar sendiri (v1.1):** bila sekolah memakai LJK sendiri, guru membuka **Mapel & Siswa → Format LJ → Unggah Format**, memotret lembar **kosong**-nya, memberi nama, dan (opsional) catatan untuk AI, misalnya "jawaban disilang X, nomor 1–25 di kolom kiri". Saat membuat ujian, pilih **Lembar sendiri** → format tersebut. Setiap foto siswa lalu dibandingkan AI dengan contoh lembar kosong itu. Satu format bisa dipakai untuk banyak ujian.
+
 **Admin:** buka **Donasi**, cari ID Donasi, cek mutasi rekening, lalu tekan **Terima**. Guru otomatis mendapat akses tanpa batas.
 
 ## Keamanan
@@ -105,6 +107,13 @@ Hasil uji dengan latensi buatan 1 detik per panggilan:
 
 Bila mengedit data **langsung di Google Sheets**, jalankan `bersihkanCache` di Apps Script, atau tekan **Bersihkan Cache Server** di Pengaturan admin. Tanpa itu, perubahan baru terlihat paling lambat 1 jam kemudian.
 
+## Memperbarui dari versi sebelumnya
+
+1. Di Apps Script, ganti isi semua berkas `.gs` dengan versi baru, simpan.
+2. **Deploy → Kelola deployment → ✏ → Versi baru → Deploy** (URL tetap).
+3. Tab, kolom, dan folder baru (mis. `Format`, `format_id`, 📂 Format Lembar Jawaban) dibuat **otomatis** saat pertama dipakai. Bila ingin memastikan, jalankan `migrasiSkema`.
+4. Frontend: timpa isi folder repo dengan isi zip baru, **kecuali `js/config.js`** (biarkan URL /exec Anda), lalu `git add .` → `git commit` → `git push`.
+
 ## Pindah server / akun (impor)
 
 Admin → **Pengaturan → Impor dari Spreadsheet KoreksiPG Lain**:
@@ -127,6 +136,7 @@ Impor aman diulang tanpa data dobel. Sumber hanya dibaca. Setelah menambah kolom
 | "Batas pemakaian AI sedang penuh" | Kuota gratis Gemini per menit tercapai. Tunggu 1 menit. |
 | Foto "buram/terpotong" | Foto ulang dengan cahaya cukup, lembar tegak, dan 4 tanda sudut terlihat. Kuota tidak berkurang. |
 | Kamera tidak menyala | Izinkan akses kamera di browser, atau pakai tombol **Ambil Foto dengan Kamera HP** / **Galeri**. Situs harus HTTPS. |
+| Foto lembar sekolah sering salah baca | Unggah **Format LJ** (foto lembar kosong) dan isi catatan cara menjawab, lalu pilih format itu di ujian. Foto contoh harus tegak, utuh, dan tajam. |
 | Guru lupa kode pemulihan | Admin → Guru → buka guru → salin kode / **Kirim ke WhatsApp guru**. |
 | Kode backend diubah tetapi tidak berpengaruh | **Deploy → Kelola deployment → ✏ → Versi baru → Deploy**. URL tetap sama. |
 | Tampilan masih versi lama | Tekan Ctrl+Shift+R. Di HP, tutup aplikasi lalu buka lagi. |

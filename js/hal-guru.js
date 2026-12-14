@@ -50,6 +50,43 @@
     }, function (e) { l.tutup(); Toast.galat(e); });
   }
 
+  /* ================================================================ FORMAT LEMBAR JAWABAN MILIK GURU */
+  function fotoFormat(id) {
+    var k = 'fmt_' + id; if (FOTO[k]) return Promise.resolve(FOTO[k]);
+    return API.panggil('format.foto', { id: id }, { diam: true }).then(function (d) { FOTO[k] = d.gambar; return d.gambar; });
+  }
+  /* Lembar bawah unggah / ubah format. saatSelesai(id) dipanggil setelah tersimpan. */
+  function unggahFormat(f, saatSelesai) {
+    var gambar = null;
+    var l = Lapis.buka('<div class="h3">' + (f ? 'Ubah Format' : 'Unggah Format Lembar Jawaban') + '</div>' +
+      '<div class="kartu teal rapat kecil kolom" style="gap:4px"><b>' + ik('info', 'kecil') + ' Agar AI mudah mengenali:</b>' +
+      '<span>• Foto lembar jawaban <b>KOSONG</b> (belum diisi siswa), tegak lurus dari atas.</span><span>• Seluruh lembar terlihat sampai tepi, cahaya cukup, tidak buram.</span><span>• Satu format bisa dipakai untuk banyak ujian.</span></div>' +
+      '<div class="foto" id="pvFormat" style="min-height:160px">' + (f ? '<span class="putar"></span>' : '<div class="kolom" style="align-items:center;padding:16px">' + ik('gambar', 'besar') + '<span class="kecil">Belum ada foto</span></div>') + '</div>' +
+      '<div class="grid2"><label class="tbl kedua kecil">' + ik('kamera', 'kecil') + 'Foto<input type="file" accept="image/*" capture="environment" hidden data-in></label>' +
+      '<label class="tbl kedua kecil">' + ik('galeri', 'kecil') + 'Galeri<input type="file" accept="image/*" hidden data-in></label></div>' +
+      '<div class="isian"><label for="fmNama">Nama format</label><input class="masukan" id="fmNama" maxlength="60" placeholder="Mis. LJK Sekolah 40 soal" value="' + esc(f ? f.nama : '') + '"></div>' +
+      '<div class="isian"><label for="fmCat">Catatan untuk AI (opsional)</label><textarea class="masukan" id="fmCat" maxlength="300" style="min-height:80px" placeholder="Mis. Jawaban disilang (X). Nomor 1–25 kolom kiri, 26–50 kolom kanan. Identitas di kotak atas.">' + esc(f ? f.catatan : '') + '</textarea></div>' +
+      '<button class="tbl utama penuh" data-s' + (f ? '' : ' disabled') + '>Simpan Format</button>');
+    var pv = U.$('#pvFormat', l.el), tbl = U.$('[data-s]', l.el);
+    if (f) fotoFormat(f.id).then(function (g) { pv.innerHTML = '<img src="' + g + '" alt="Format lembar">'; }, function () { pv.innerHTML = '<span class="kecil">Gambar tidak tersedia</span>'; });
+    U.$$('[data-in]', l.el).forEach(function (inp) {
+      inp.onchange = function () {
+        var file = inp.files[0]; if (!file) return; pv.innerHTML = '<span class="putar"></span>';
+        U.kompres(file, 1600, 0.85).then(function (d) { gambar = d; pv.innerHTML = '<img src="' + d + '" alt="Format lembar">'; tbl.disabled = false;
+          var nm = U.$('#fmNama', l.el); if (!nm.value) nm.focus(); }, Toast.galat);
+      };
+    });
+    tbl.onclick = function () {
+      var nama = U.$('#fmNama', l.el).value.trim();
+      if (nama.length < 3) { Toast.tampil('Beri nama format minimal 3 huruf.', 'err'); U.$('#fmNama', l.el).focus(); return; }
+      tbl.disabled = true; tbl.innerHTML = '<span class="putar"></span> Mengunggah…';
+      T('format.simpan', { id: f ? f.id : '', nama: nama, catatan: U.$('#fmCat', l.el).value.trim(), gambar: gambar }, { sesudah: [['guru.boot', {}]] }).then(function (r) {
+        if (f && gambar) delete FOTO['fmt_' + f.id];
+        l.tutup(); Toast.tampil('Format tersimpan', 'ok'); if (saatSelesai) saatSelesai(r.id);
+      }, function (e) { tbl.disabled = false; tbl.textContent = 'Simpan Format'; Toast.galat(e); });
+    };
+  }
+
   /* ================================================================ W-01 SAMBUTAN */
   var ILUS = '<svg viewBox="0 0 260 148" width="240" height="136" aria-hidden="true"><circle cx="130" cy="74" r="62" fill="#CCFBF1" opacity=".65"/><g transform="translate(86 36) rotate(-6)"><rect width="96" height="104" rx="8" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/><rect x="12" y="12" width="44" height="6" rx="3" fill="#CBD5E1"/><rect x="12" y="23" width="28" height="4" rx="2" fill="#E2E8F0"/>' +
     [40, 56, 72, 88].map(function (y, r) { return [17, 31, 45, 59].map(function (x, c) { return '<circle cx="' + x + '" cy="' + y + '" r="4" fill="' + (c === (r + 1) % 4 ? '#0F766E' : '#E2E8F0') + '"/>'; }).join('') + '<path d="M72 ' + y + 'l3 3 6-7" stroke="#0F766E" stroke-width="2" fill="none" stroke-linecap="round"/>'; }).join('') +
@@ -183,7 +220,8 @@
           U.$('#daftarUjian', ctx.el).innerHTML = daftar.length ? daftar.map(function (u) {
             return '<div class="kartu kolom" style="gap:10px" data-id="' + u.id + '"><div class="baris antara" style="align-items:flex-start"><div class="kolom" style="gap:3px;min-width:0"><span class="h3">' + esc(u.nama) + '</span>' +
               '<span class="redup">' + esc(u.mapel) + ' • Kelas ' + esc(u.kelas) + (u.tanggal ? ' • ' + U.tgl(u.tanggal) : '') + '</span></div><button class="tbl-ikon" data-aksi="menu" aria-label="Opsi">' + ik('titik') + '</button></div>' +
-              '<div class="baris" style="flex-wrap:wrap"><span class="pil">' + u.jumlah_soal + ' soal • A–' + 'ABCDE'.charAt(u.jumlah_opsi - 1) + '</span><span class="pil teal">Terkoreksi ' + u.terkoreksi + ' siswa</span>' + (u.kunci_lengkap ? '' : '<span class="pil warn">Kunci belum lengkap</span>') + '</div>' +
+              '<div class="baris" style="flex-wrap:wrap"><span class="pil">' + u.jumlah_soal + ' soal • A–' + 'ABCDE'.charAt(u.jumlah_opsi - 1) + '</span><span class="pil teal">Terkoreksi ' + u.terkoreksi + ' siswa</span>' + (u.kunci_lengkap ? '' : '<span class="pil warn">Kunci belum lengkap</span>') +
+              (u.format_id ? '<span class="pil">' + ik('gambar', 'kecil') + esc((b.format.filter(function (f) { return f.id === u.format_id; })[0] || {}).nama || 'Format sendiri') + '</span>' : '') + '</div>' +
               '<div class="baris" style="border-top:1px solid var(--garis);padding-top:10px"><a class="tbl utama kecil" href="#/koreksi?ujian=' + u.id + '">' + ik('kamera', 'kecil') + 'Koreksi</a><a class="tbl kedua kecil" href="#/hasil?ujian=' + u.id + '">Hasil</a></div></div>';
           }).join('') : (b.ujian.length ? kosong('cari', 'Tidak ada ujian yang cocok', 'Ubah kata kunci atau filter.') : kosong('ujian', 'Belum ada ujian', 'Buat ujian, tentukan jumlah soal dan kunci jawaban.', '<a class="tbl utama" href="#/ujian/baru">' + ik('tambah') + 'Buat Ujian</a>'));
           U.$('#chips', ctx.el).innerHTML = '<button class="chip' + (!st.mapel && !st.kelas ? ' aktif' : '') + '" data-f="semua">Semua</button>' +
@@ -202,14 +240,14 @@
         });
         ctx.aksi('menu', function (t) {
           var id = t.closest('[data-id]').getAttribute('data-id'), u = b.ujian.filter(function (x) { return x.id === id; })[0];
-          Lapis.menu(t, [
-            { ikon: 'unduh', label: 'Unduh Lembar Jawaban', fn: function () { tanganiPdf(API.panggil('ujian.lembar', { id: id }, { diam: true }), 'Lembar jawaban ' + u.nama); } },
+          Lapis.menu(t, (u.format_id ? [] : [
+            { ikon: 'unduh', label: 'Unduh Lembar Jawaban', fn: function () { tanganiPdf(API.panggil('ujian.lembar', { id: id }, { diam: true }), 'Lembar jawaban ' + u.nama); } }]).concat([
             { ikon: 'ubah', label: 'Ubah ujian & kunci', fn: function () { location.hash = '#/ujian/ubah/' + id; } },
             { ikon: 'hapus', label: 'Hapus', bahaya: true, fn: function () {
               Lapis.konfirmasi({ judul: 'Hapus ujian ini?', pesan: u.nama + (u.terkoreksi ? ' beserta ' + u.terkoreksi + ' hasil koreksinya' : '') + ' akan dihapus permanen.', ya: 'Hapus', bahaya: true, ikon: 'hapus' })
                 .then(function (ya) { if (ya) T('ujian.hapus', { id: id }, { sesudah: [['guru.boot', {}]] }).then(function () { Toast.tampil('Ujian dihapus', 'ok'); R.muatUlang(); }, Toast.galat); });
             } }
-          ]);
+          ]));
         });
       });
     }
@@ -218,7 +256,20 @@
   /* ================================================================ W-07 BUAT / UBAH UJIAN */
   function formUjian(ctx, b, u) {
     var st = { id: u ? u.id : '', nama: u ? u.nama : '', mapel_id: u ? u.mapel_id : (b.mapel[0] ? b.mapel[0].id : ''), kelas: u ? u.kelas : '', tanggal: u ? u.tanggal : U.hariIni(),
-               n: u ? u.jumlah_soal : 40, opsi: u ? u.jumlah_opsi : 5, kunci: u ? u.kunci.split('') : [], mode: 'ketuk', mapelBaru: '' };
+               n: u ? u.jumlah_soal : 40, opsi: u ? u.jumlah_opsi : 5, kunci: u ? u.kunci.split('') : [], mode: 'ketuk', mapelBaru: '',
+               format_id: u ? (u.format_id || '') : '' };
+    var gambarFormat = function () {
+      var w = U.$('#formatWadah', ctx.el), sendiri = st.format_id !== '' || st.pakaiSendiri, fl = b.format;
+      w.innerHTML = '<div class="segmen putih" id="segFormat"><button type="button" data-fmt="std" class="' + (sendiri ? '' : 'aktif') + '">Lembar standar</button><button type="button" data-fmt="own" class="' + (sendiri ? 'aktif' : '') + '">Lembar sendiri</button></div>' +
+        (sendiri
+          ? (fl.length ? '<select class="masukan" id="pilFormat" aria-label="Format lembar jawaban"><option value="">— Pilih format —</option>' + fl.map(function (f) { return '<option value="' + f.id + '"' + (f.id === st.format_id ? ' selected' : '') + '>' + esc(f.nama) + '</option>'; }).join('') + '</select>' : '') +
+            '<div class="baris antara"><span class="bantuan">' + (fl.length ? 'AI membandingkan foto siswa dengan contoh lembar kosong ini.' : 'Unggah foto lembar jawaban kosong milik sekolah Anda agar AI mengenali tata letaknya.') + '</span>' +
+            '<button type="button" class="tbl kedua kecil" data-aksi="unggahFormat" style="flex:none">' + ik('unggah', 'kecil') + 'Unggah</button></div><div id="pvFmt"></div>'
+          : '<div class="bantuan">Cetak lembar jawaban KoreksiPG (tombol Unduh Lembar Jawaban) — paling akurat dibaca AI.</div>');
+      var pv = U.$('#pvFmt', ctx.el);
+      if (pv && st.format_id) { pv.innerHTML = '<div class="foto" style="min-height:90px;max-height:220px"><span class="putar"></span></div>'; fotoFormat(st.format_id).then(function (g) { if (U.$('#pvFmt', ctx.el)) U.$('#pvFmt', ctx.el).innerHTML = '<div class="foto" style="max-height:220px"><img src="' + g + '" alt="Format" style="object-fit:contain;max-height:220px"></div>'; }, function () { }); }
+      var unduh = U.$('[data-aksi="lembar"]', ctx.el); if (unduh) unduh.hidden = sendiri;
+    };
     var kunciAwal = u ? u.kunci + '|' + u.jumlah_soal : '';
     var huruf = function () { return 'ABCDE'.slice(0, st.opsi).split(''); };
     var jumlahTerisi = function () { var n = 0; for (var i = 0; i < st.n; i++) if (st.kunci[i] && huruf().indexOf(st.kunci[i]) >= 0) n++; return n; };
@@ -248,11 +299,15 @@
       '<section class="kolom" style="gap:12px"><h3 class="h3" style="border-bottom:1px solid var(--garis);padding-bottom:6px">Soal</h3><div class="kartu kolom" style="gap:12px">' +
       '<div class="baris antara"><span class="tebal">Jumlah Soal</span><div class="stepper"><button type="button" data-aksi="kurang" aria-label="Kurangi">' + ik('kurang') + '</button><input id="jml" inputmode="numeric" value="' + st.n + '" aria-label="Jumlah soal"><button type="button" data-aksi="tambah" aria-label="Tambah">' + ik('tambah') + '</button></div></div>' +
       '<div class="baris antara"><span class="tebal">Jumlah Opsi</span><div class="segmen" style="width:140px" id="segOpsi"><button type="button" data-opsi="4" class="' + (st.opsi === 4 ? 'aktif' : '') + '">A–D</button><button type="button" data-opsi="5" class="' + (st.opsi === 5 ? 'aktif' : '') + '">A–E</button></div></div></div></section>' +
+      '<section class="kolom" style="gap:12px"><h3 class="h3" style="border-bottom:1px solid var(--garis);padding-bottom:6px">Format Lembar Jawaban</h3><div class="kolom" style="gap:10px" id="formatWadah"></div></section>' +
       '<section class="kolom" style="gap:12px"><h3 class="h3" style="border-bottom:1px solid var(--garis);padding-bottom:6px">Kunci Jawaban</h3>' +
       '<div class="segmen" id="segMode"><button type="button" data-mode="ketuk" class="aktif">Ketuk</button><button type="button" data-mode="tempel">Tempel Teks</button></div>' +
       '<div id="kunciWadah"></div><div id="hitungKunci"></div></section>' +
       '<div class="lengket-bawah"><button class="tbl kedua" data-aksi="lembar">' + ik('unduh', 'kecil') + '<span style="font-size:13.5px">Unduh Lembar Jawaban</span></button><button class="tbl utama" data-aksi="simpan">Simpan</button></div>';
-    gambarKunci();
+    gambarKunci(); gambarFormat();
+    ctx.on('click', '[data-fmt]', function (e, t) { st.pakaiSendiri = t.getAttribute('data-fmt') === 'own'; if (!st.pakaiSendiri) st.format_id = ''; else if (!st.format_id && b.format.length === 1) st.format_id = b.format[0].id; gambarFormat(); });
+    ctx.on('change', '#pilFormat', function (e, t) { st.format_id = t.value; gambarFormat(); });
+    ctx.aksi('unggahFormat', function () { unggahFormat(null, function (id) { boot().then(function (b2) { b = b2; st.format_id = id; st.pakaiSendiri = true; gambarFormat(); }); }); });
     var aturN = function (n) { n = Math.max(1, Math.min(100, n || 1)); U.$('#jml', ctx.el).value = n; if (n === st.n) return; st.n = n; gambarKunci(); };
     ctx.aksi('kurang', function () { aturN(st.n - 1); });
     ctx.aksi('tambah', function () { aturN(st.n + 1); });
@@ -268,7 +323,8 @@
     var data = function () {
       var mp = U.$('#mp', ctx.el).value;
       return { id: st.id, nama: U.$('#nm', ctx.el).value.trim(), kelas: U.$('#kl', ctx.el).value.trim(), tanggal: U.$('#tg', ctx.el).value, jumlah_soal: st.n, jumlah_opsi: st.opsi,
-               kunci: st.kunci.slice(0, st.n).join(''), mapel_id: mp === '__baru' || !mp ? '' : mp, mapel_baru: mp === '__baru' || !mp ? U.$('#mpBaru', ctx.el).value.trim() : '' };
+               kunci: st.kunci.slice(0, st.n).join(''), mapel_id: mp === '__baru' || !mp ? '' : mp, mapel_baru: mp === '__baru' || !mp ? U.$('#mpBaru', ctx.el).value.trim() : '',
+               format_id: st.format_id };
     };
     var simpan = function (lalu) {
       var d = data();
@@ -276,6 +332,7 @@
       if (!d.kelas) { Toast.tampil('Isi kelas.', 'err'); U.$('#kl', ctx.el).focus(); return Promise.reject(); }
       if (!d.mapel_id && !d.mapel_baru) { Toast.tampil('Pilih atau isi mata pelajaran.', 'err'); return Promise.reject(); }
       if (jumlahTerisi() !== st.n) { Toast.tampil('Kunci jawaban belum lengkap (' + jumlahTerisi() + '/' + st.n + ').', 'err'); return Promise.reject(); }
+      if (st.pakaiSendiri && !st.format_id) { Toast.tampil('Pilih atau unggah format lembar sendiri, atau pilih Lembar standar.', 'err'); return Promise.reject(); }
       var berubah = u && kunciAwal !== d.kunci + '|' + d.jumlah_soal;
       var tanya = berubah && u.terkoreksi ? Lapis.konfirmasi({ judul: 'Kunci berubah', pesan: 'Hitung ulang nilai ' + u.terkoreksi + ' hasil yang sudah ada dengan kunci baru?', batal: 'Nanti', ya: 'Hitung Ulang', ikon: 'segarkan' }) : Promise.resolve(false);
       return tanya.then(function (ulang) {
@@ -317,6 +374,16 @@
         var b = h[0], siswa = h[1];
         var kelasL = []; siswa.forEach(function (s) { if (kelasL.indexOf(s.kelas) < 0) kelasL.push(s.kelas); });
         var isi = function () {
+          if (st.tab === 'format') {
+            var pakai = {}; b.ujian.forEach(function (u) { if (u.format_id) pakai[u.format_id] = (pakai[u.format_id] || 0) + 1; });
+            setTimeout(function () { U.$$('[data-thumb]', ctx.el).forEach(function (el) { fotoFormat(el.getAttribute('data-thumb')).then(function (g) { el.innerHTML = '<img src="' + g + '" alt="" style="width:100%;height:100%;object-fit:cover">'; }, function () { }); }); }, 0);
+            return '<p class="redup kecil" style="margin:0">Pakai lembar jawaban milik sekolah? Unggah foto lembar <b>kosong</b>-nya sekali, lalu pilih format ini saat membuat ujian. AI akan memakainya sebagai contoh tata letak.</p>' +
+              '<div class="daftar">' + (b.format.length ? b.format.map(function (f) {
+                return '<div class="daftar-item" data-id="' + f.id + '"><div data-thumb="' + f.id + '" style="width:52px;height:68px;border-radius:8px;background:var(--abu);overflow:hidden;display:grid;place-items:center;flex:none;color:var(--teks3)">' + ik('gambar') + '</div>' +
+                  '<div class="utama"><span class="h3">' + esc(f.nama) + '</span><span class="redup kecil">' + (pakai[f.id] || 0) + ' ujian' + (f.catatan ? ' • ' + esc(f.catatan.slice(0, 60)) : '') + '</span></div><button class="tbl-ikon" data-aksi="menuFormat" aria-label="Opsi">' + ik('titik') + '</button></div>';
+              }).join('') : kosong('gambar', 'Belum ada format sendiri', 'Lembar standar KoreksiPG tetap bisa dipakai tanpa unggah apa pun.')) + '</div>' +
+              '<div class="lengket-bawah"><button class="tbl utama" data-aksi="tambahFormat">' + ik('unggah') + 'Unggah Format</button></div>';
+          }
           if (st.tab === 'mapel') {
             var per = {}; b.ujian.forEach(function (u) { per[u.mapel_id] = (per[u.mapel_id] || 0) + 1; });
             return '<div class="daftar">' + (b.mapel.length ? b.mapel.map(function (m) {
@@ -334,7 +401,7 @@
             }).join('') : kosong('guru', 'Belum ada siswa', 'Tempel daftar dari Excel agar nama siswa cocok otomatis saat koreksi.')) + '</div>' +
             '<div class="lengket-bawah"><button class="tbl kedua" data-aksi="tempelSiswa">' + ik('salin', 'kecil') + 'Tempel dari Excel</button><button class="tbl utama" data-aksi="tambahSiswa">' + ik('tambah', 'kecil') + 'Tambah Siswa</button></div>';
         };
-        ctx.el.innerHTML = '<div class="segmen putih"><button data-tab="mapel" class="' + (st.tab === 'mapel' ? 'aktif' : '') + '">Mata Pelajaran</button><button data-tab="siswa" class="' + (st.tab === 'siswa' ? 'aktif' : '') + '">Siswa</button></div><div class="kolom" style="gap:12px" id="tabIsi">' + isi() + '</div>';
+        ctx.el.innerHTML = '<div class="segmen putih"><button data-tab="mapel" class="' + (st.tab === 'mapel' ? 'aktif' : '') + '">Mapel</button><button data-tab="siswa" class="' + (st.tab === 'siswa' ? 'aktif' : '') + '">Siswa</button><button data-tab="format" class="' + (st.tab === 'format' ? 'aktif' : '') + '">Format LJ</button></div><div class="kolom" style="gap:12px" id="tabIsi">' + isi() + '</div>';
         var ulang = function () { U.$('#tabIsi', ctx.el).innerHTML = isi(); };
         ctx.on('click', '[data-tab]', function (e, t) { st.tab = t.getAttribute('data-tab'); U.$$('[data-tab]', ctx.el).forEach(function (x) { x.classList.toggle('aktif', x === t); }); ulang(); });
         ctx.on('click', '[data-k]', function (e, t) { st.kelas = t.getAttribute('data-k'); ulang(); });
@@ -347,6 +414,15 @@
           };
         };
         ctx.aksi('tambahMapel', function () { formMapel(null); });
+        ctx.aksi('tambahFormat', function () { unggahFormat(null, function () { R.muatUlang(); }); });
+        ctx.aksi('menuFormat', function (t) {
+          var id = t.closest('[data-id]').getAttribute('data-id'), f = b.format.filter(function (x) { return x.id === id; })[0];
+          Lapis.menu(t, [{ ikon: 'perbesar', label: 'Lihat gambar', fn: function () { fotoFormat(id).then(Lapis.zoom, Toast.galat); } },
+            { ikon: 'ubah', label: 'Ubah / ganti foto', fn: function () { unggahFormat(f, function () { R.muatUlang(); }); } },
+            { ikon: 'hapus', label: 'Hapus', bahaya: true, fn: function () {
+              Lapis.konfirmasi({ judul: 'Hapus format ' + f.nama + '?', ya: 'Hapus', bahaya: true }).then(function (ya) { if (ya) T('format.hapus', { id: id }, { sesudah: [['guru.boot', {}]] }).then(function () { Toast.tampil('Format dihapus', 'ok'); R.muatUlang(); }, Toast.galat); });
+            } }]);
+        });
         ctx.aksi('ubahMapel', function (t) { var id = t.closest('[data-id]').getAttribute('data-id'); formMapel(b.mapel.filter(function (m) { return m.id === id; })[0]); });
         ctx.aksi('hapusMapel', function (t) {
           var id = t.closest('[data-id]').getAttribute('data-id');
@@ -416,7 +492,8 @@
         Koreksi.mulai(u);
         Data.prefetch([['ujian.detail', { id: u.id }], ['siswa.list', {}]], true);   // halaman Periksa langsung tampil
         var k = b.kuota;
-        ctx.el.innerHTML = '<div class="redup kecil baris antara"><span>' + esc(u.mapel) + ' • ' + u.jumlah_soal + ' soal</span>' + (k.penuh ? '' : '<span class="pil ' + (k.habis ? 'err' : k.sisa <= 3 ? 'warn' : '') + '">Sisa gratis ' + k.sisa + '</span>') + '</div>' +
+        var fmt = u.format_id ? (b.format.filter(function (f) { return f.id === u.format_id; })[0] || {}) : null;
+        ctx.el.innerHTML = '<div class="redup kecil baris antara"><span>' + esc(u.mapel) + ' • ' + u.jumlah_soal + ' soal' + (fmt ? ' • ' + ik('gambar', 'kecil') + ' ' + esc(fmt.nama || 'Format sendiri') : '') + '</span>' + (k.penuh ? '' : '<span class="pil ' + (k.habis ? 'err' : k.sisa <= 3 ? 'warn' : '') + '">Sisa gratis ' + k.sisa + '</span>') + '</div>' +
           '<div class="jendela-kamera" id="jendela"><video id="video" autoplay playsinline muted></video><span class="sudut a"></span><span class="sudut b"></span><span class="sudut c"></span><span class="sudut d"></span>' +
           '<div class="pil-kaca" id="petunjuk">Menyalakan kamera…</div><div class="kilat" id="kilat"></div></div>' +
           '<div class="kontrol-kamera"><label class="kecil-bulat"><span class="b">' + ik('galeri') + '</span>Galeri<input type="file" accept="image/*" multiple hidden id="inGaleri"></label>' +
@@ -424,7 +501,7 @@
           '<button class="kecil-bulat" data-aksi="senter" id="tbSenter"><span class="b" id="ikSenter">' + ik('kilatmati') + '</span>Flash</button></div>' +
           '<label class="tbl kedua penuh" id="tbAmbil" hidden>' + ik('kamera') + 'Ambil Foto dengan Kamera HP<input type="file" accept="image/*" capture="environment" hidden id="inAmbil"></label>' +
           '<div class="kartu rapat kolom" style="gap:8px"><div class="baris antara"><span class="h3" id="judulAntre">Antrean</span><span class="redup kecil">Ketuk untuk detail</span></div><div class="antre" id="antre"></div></div>' +
-          '<p class="redup kecil" style="margin:0">' + ik('info', 'kecil') + ' Pakai lembar jawaban standar, foto tegak lurus, cahaya cukup, dan 4 tanda sudut terlihat.</p>' +
+          '<p class="redup kecil" style="margin:0">' + ik('info', 'kecil') + (fmt ? ' Format "' + esc(fmt.nama || '') + '": foto seluruh lembar tegak lurus seperti contoh formatnya, cahaya cukup.' : ' Pakai lembar jawaban standar, foto tegak lurus, cahaya cukup, dan 4 tanda sudut terlihat.') + '</p>' +
           '<div class="lengket-bawah"><span class="info" id="infoAntre">0 siap</span><button class="tbl utama" data-aksi="periksa" id="tbPeriksa" disabled>Periksa Hasil</button></div>';
         var gambarAntre = function () {
           var w = U.$('#antre', ctx.el); if (!w) return;
