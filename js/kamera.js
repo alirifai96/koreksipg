@@ -24,13 +24,13 @@
     matikan: function () { if (Kamera.stream) Kamera.stream.getTracks().forEach(function (t) { t.stop(); }); Kamera.stream = null; Kamera.track = null; },
     jepret: function (video) {
       if (!video.videoWidth) return Promise.reject(new Error('Kamera belum siap.'));
-      return U.kompres(video, 1600, 0.82);
+      return U.kompres(video, 2048, 0.85);   // cukup tajam agar huruf kecil a–d di LJK terbaca AI
     }
   };
 
   /* Antrean koreksi satu sesi (satu ujian) */
   var Koreksi = window.Koreksi = {
-    ujian: null, item: [], jalan: 0, MAKS: 2, idx: 0, seq: 0,
+    ujian: null, item: [], jalan: 0, MAKS: 2, idx: 0, seq: 0, sudahLapor: {},
     mulai: function (ujian) { if (!Koreksi.ujian || Koreksi.ujian.id !== ujian.id) { Koreksi.ujian = ujian; Koreksi.item = []; Koreksi.idx = 0; } },
     tambah: function (dataUrl) {
       var it = { id: ++Koreksi.seq, foto: dataUrl, status: 'antre', pesan: '', hasil: null };
@@ -40,7 +40,7 @@
       Array.prototype.slice.call(files || [], 0, 10).forEach(function (f) {
         var it = { id: ++Koreksi.seq, foto: null, status: 'kompres', pesan: '', hasil: null };
         Koreksi.item.push(it); Koreksi.berubah();
-        U.kompres(f).then(function (d) { it.foto = d; it.status = 'antre'; Koreksi.proses(); Koreksi.berubah(); },
+        U.kompres(f, 2048, 0.85).then(function (d) { it.foto = d; it.status = 'antre'; Koreksi.proses(); Koreksi.berubah(); },
           function (e) { it.status = 'gagal'; it.pesan = e.message; Koreksi.berubah(); });
       });
     },
@@ -55,6 +55,7 @@
             it.status = 'siap'; it.hasil = h; it.jawaban = h.jawaban; it.siswa_id = h.siswa ? h.siswa.id : ''; it.nama = h.siswa ? h.siswa.nama : (h.ai.nama || ''); it.nis = h.ai.nis || '';
           }, function (e) {
             it.status = 'gagal'; it.pesan = e.message; it.kode = e.code;
+            if (!Koreksi.sudahLapor[e.code + e.message]) { Koreksi.sudahLapor[e.code + e.message] = 1; Toast.tampil(e.message, 'err', 6000); }   // alasan gagal langsung terlihat
             if (e.code === 'KUOTA_HABIS') { Koreksi.item.forEach(function (x) { if (x.status === 'antre') { x.status = 'tahan'; x.pesan = 'Kuota habis'; } }); Donasi.buka(); }
           }).then(function () { Koreksi.jalan--; Koreksi.berubah(); Koreksi.proses(); });
         })(it);

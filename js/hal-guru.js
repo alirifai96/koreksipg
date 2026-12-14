@@ -60,12 +60,12 @@
     var gambar = null;
     var l = Lapis.buka('<div class="h3">' + (f ? 'Ubah Format' : 'Unggah Format Lembar Jawaban') + '</div>' +
       '<div class="kartu teal rapat kecil kolom" style="gap:4px"><b>' + ik('info', 'kecil') + ' Agar AI mudah mengenali:</b>' +
-      '<span>• Foto lembar jawaban <b>KOSONG</b> (belum diisi siswa), tegak lurus dari atas.</span><span>• Seluruh lembar terlihat sampai tepi, cahaya cukup, tidak buram.</span><span>• Satu format bisa dipakai untuk banyak ujian.</span></div>' +
+      '<span>• Foto lembar jawaban <b>KOSONG</b> (belum diisi siswa), tegak lurus dari atas.</span><span>• Lembar <b>memenuhi layar</b>; lembar mendatar → putar HP mendatar.</span><span>• Hindari pantulan lampu (geser posisi atau matikan lampu di atas).</span><span>• Satu format bisa dipakai untuk banyak ujian.</span></div>' +
       '<div class="foto" id="pvFormat" style="min-height:160px">' + (f ? '<span class="putar"></span>' : '<div class="kolom" style="align-items:center;padding:16px">' + ik('gambar', 'besar') + '<span class="kecil">Belum ada foto</span></div>') + '</div>' +
       '<div class="grid2"><label class="tbl kedua kecil">' + ik('kamera', 'kecil') + 'Foto<input type="file" accept="image/*" capture="environment" hidden data-in></label>' +
       '<label class="tbl kedua kecil">' + ik('galeri', 'kecil') + 'Galeri<input type="file" accept="image/*" hidden data-in></label></div>' +
       '<div class="isian"><label for="fmNama">Nama format</label><input class="masukan" id="fmNama" maxlength="60" placeholder="Mis. LJK Sekolah 40 soal" value="' + esc(f ? f.nama : '') + '"></div>' +
-      '<div class="isian"><label for="fmCat">Catatan untuk AI (opsional)</label><textarea class="masukan" id="fmCat" maxlength="300" style="min-height:80px" placeholder="Mis. Jawaban disilang (X). Nomor 1–25 kolom kiri, 26–50 kolom kanan. Identitas di kotak atas.">' + esc(f ? f.catatan : '') + '</textarea></div>' +
+      '<div class="isian"><label for="fmCat">Catatan untuk AI (opsional)</label><textarea class="masukan" id="fmCat" maxlength="300" style="min-height:80px" placeholder="Mis. Jawaban disilang (X) pada huruf a–d. Ganti jawaban: silang lama dicoret =, lalu silang baru. Nomor 1–40 dalam 4 kolom.">' + esc(f ? f.catatan : '') + '</textarea></div>' +
       '<button class="tbl utama penuh" data-s' + (f ? '' : ' disabled') + '>Simpan Format</button>');
     var pv = U.$('#pvFormat', l.el), tbl = U.$('[data-s]', l.el);
     if (f) fotoFormat(f.id).then(function (g) { pv.innerHTML = '<img src="' + g + '" alt="Format lembar">'; }, function () { pv.innerHTML = '<span class="kecil">Gambar tidak tersedia</span>'; });
@@ -501,7 +501,7 @@
           '<button class="kecil-bulat" data-aksi="senter" id="tbSenter"><span class="b" id="ikSenter">' + ik('kilatmati') + '</span>Flash</button></div>' +
           '<label class="tbl kedua penuh" id="tbAmbil" hidden>' + ik('kamera') + 'Ambil Foto dengan Kamera HP<input type="file" accept="image/*" capture="environment" hidden id="inAmbil"></label>' +
           '<div class="kartu rapat kolom" style="gap:8px"><div class="baris antara"><span class="h3" id="judulAntre">Antrean</span><span class="redup kecil">Ketuk untuk detail</span></div><div class="antre" id="antre"></div></div>' +
-          '<p class="redup kecil" style="margin:0">' + ik('info', 'kecil') + (fmt ? ' Format "' + esc(fmt.nama || '') + '": foto seluruh lembar tegak lurus seperti contoh formatnya, cahaya cukup.' : ' Pakai lembar jawaban standar, foto tegak lurus, cahaya cukup, dan 4 tanda sudut terlihat.') + '</p>' +
+          '<p class="redup kecil" style="margin:0">' + ik('info', 'kecil') + (fmt ? ' Format "' + esc(fmt.nama || '') + '": lembar memenuhi layar (lembar mendatar → putar HP), tegak lurus, tanpa pantulan lampu.' : ' Pakai lembar jawaban standar, foto tegak lurus, cahaya cukup, dan 4 tanda sudut terlihat.') + '</p>' +
           '<div class="lengket-bawah"><span class="info" id="infoAntre">0 siap</span><button class="tbl utama" data-aksi="periksa" id="tbPeriksa" disabled>Periksa Hasil</button></div>';
         var gambarAntre = function () {
           var w = U.$('#antre', ctx.el); if (!w) return;

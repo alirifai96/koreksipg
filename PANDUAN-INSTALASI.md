@@ -1,11 +1,11 @@
-# Panduan Instalasi KoreksiPG v1.1.0
+# Panduan Instalasi KoreksiPG v1.1.1
 
 KoreksiPG terdiri dari dua bagian:
 
 | Bagian | Isi | Dipasang di |
 |---|---|---|
 | **Backend** | 6 berkas: `appsscript.json`, `Kode.gs`, `Guru.gs`, `Admin.gs`, `Migrasi.gs`, `Setup.gs` | Google Apps Script (akun Google pemilik aplikasi) |
-| **Frontend** | Isi `koreksipg-frontend-v1.1.0.zip` (`index.html`, `css/`, `js/`, `icons/`, `manifest.json`, `sw.js`) | GitHub Pages |
+| **Frontend** | Isi `koreksipg-frontend-v1.1.1.zip` (`index.html`, `css/`, `js/`, `icons/`, `manifest.json`, `sw.js`) | GitHub Pages |
 
 Waktu pengerjaan: ±45–60 menit. Kerjakan di laptop.
 
@@ -34,14 +34,14 @@ Waktu pengerjaan: ±45–60 menit. Kerjakan di laptop.
 
 ## B. Frontend (GitHub Pages)
 
-1. Ekstrak `koreksipg-frontend-v1.1.0.zip`. Folder hasil ekstrak yang berisi `index.html`, `css`, `js`, dan `icons` **adalah folder yang di-`git init`**. Jangan masuk lebih dalam, jangan naik satu level.
+1. Ekstrak `koreksipg-frontend-v1.1.1.zip`. Folder hasil ekstrak yang berisi `index.html`, `css`, `js`, dan `icons` **adalah folder yang di-`git init`**. Jangan masuk lebih dalam, jangan naik satu level.
 2. Buka `js/config.js` dengan Notepad. Ganti `GANTI_DENGAN_ID_DEPLOYMENT` sehingga `GAS_API_URL` berisi URL `/exec` Anda, lalu simpan.
 3. Buat repository **Public** di <https://github.com/new> (misalnya `koreksipg`). **Jangan** centang "Add a README".
 4. Di folder frontend, buka PowerShell (klik kolom alamat File Explorer → ketik `powershell` → Enter), lalu jalankan satu per satu:
    ```
    git init
    git add .
-   git commit -m "KoreksiPG v1.1.0"
+   git commit -m "KoreksiPG v1.1.1"
    git branch -M main
    git remote add origin https://github.com/USERNAME/koreksipg.git
    git push -u origin main
@@ -136,6 +136,7 @@ Impor aman diulang tanpa data dobel. Sumber hanya dibaca. Setelah menambah kolom
 | "Batas pemakaian AI sedang penuh" | Kuota gratis Gemini per menit tercapai. Tunggu 1 menit. |
 | Foto "buram/terpotong" | Foto ulang dengan cahaya cukup, lembar tegak, dan 4 tanda sudut terlihat. Kuota tidak berkurang. |
 | Kamera tidak menyala | Izinkan akses kamera di browser, atau pakai tombol **Ambil Foto dengan Kamera HP** / **Galeri**. Situs harus HTTPS. |
+| Koreksi LJK sekolah selalu gagal | Ketuk foto yang gagal untuk melihat alasannya. Umumnya: lembar terlalu kecil di foto, pantulan lampu, atau jumlah opsi ujian tidak sama dengan LJK (mis. LJK a–d → pilih **A–D**). Foto dengan lembar memenuhi layar; lembar mendatar → putar HP mendatar. |
 | Foto lembar sekolah sering salah baca | Unggah **Format LJ** (foto lembar kosong) dan isi catatan cara menjawab, lalu pilih format itu di ujian. Foto contoh harus tegak, utuh, dan tajam. |
 | Guru lupa kode pemulihan | Admin → Guru → buka guru → salin kode / **Kirim ke WhatsApp guru**. |
 | Kode backend diubah tetapi tidak berpengaruh | **Deploy → Kelola deployment → ✏ → Versi baru → Deploy**. URL tetap sama. |
