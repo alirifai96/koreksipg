@@ -208,9 +208,9 @@
         ctx.el.innerHTML =
           bagian('Kunci AI (Gemini)', '<p class="redup kecil" style="margin:0">Dipakai server untuk membaca foto lembar jawaban. Buat gratis di <a class="tautan" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Kunci disimpan di Script Properties dan tidak pernah dikirim ke HP guru.</p>' +
             '<div class="baris antara"><span class="redup">Status</span>' + (r.GEMINI_API_KEY.ada ? '<span class="pil ok">Terpasang · ' + esc(r.GEMINI_API_KEY.samar) + '</span>' : '<span class="pil err">Belum diisi</span>') + '</div>' +
-            '<div class="isian"><label for="aiKey">API key baru</label><input class="masukan mono" type="password" id="aiKey" autocomplete="off" placeholder="' + (r.GEMINI_API_KEY.ada ? esc(r.GEMINI_API_KEY.samar) + ' (kosongkan bila tidak diganti)' : 'AIza…') + '"></div>' +
+            '<div class="isian"><label for="aiKey">API key baru</label><input class="masukan mono" type="password" id="aiKey" autocomplete="off" placeholder="' + (r.GEMINI_API_KEY.ada ? esc(r.GEMINI_API_KEY.samar) + ' (kosongkan bila tidak diganti)' : 'AQ.… atau AIza…') + '"></div>' +
             isian('aiModel', 'Model', r.GEMINI_MODEL.nilai, 'class="masukan mono" spellcheck="false"') + '<div class="bantuan">Bawaan: gemini-2.5-flash. Ganti bila Google merilis model baru.</div>' +
-            '<button class="tbl utama penuh" data-aksi="simpanAI">Simpan Kunci AI</button>') +
+            '<div class="grid2"><button class="tbl utama" data-aksi="simpanAI">Simpan</button><button class="tbl kedua" data-aksi="ujiAI"' + (r.GEMINI_API_KEY.ada ? '' : ' disabled') + '>' + ik('centang', 'kecil') + 'Uji Kunci AI</button></div><div id="hasilUjiAI"></div>') +
           bagian('Kuota & Donasi', '<div class="grid2">' + isian('kuota_gratis', 'Kuota Gratis', s.kuota_gratis, 'inputmode="numeric"') + isian('nominal_donasi', 'Nominal Donasi (Rp)', s.nominal_donasi, 'inputmode="numeric"') + '</div>') +
           bagian('Rekening', isian('bank_nama', 'Nama Bank', s.bank_nama, 'placeholder="Mis. BSI"') + isian('rekening_no', 'No. Rekening', s.rekening_no, 'inputmode="numeric"') + isian('rekening_nama', 'Atas Nama', s.rekening_nama) +
             '<div class="baris antara"><span>QRIS</span>' + (s.qris_id ? '<span class="pil ok">Terpasang</span>' : '<span class="pil">Belum ada</span>') + '</div><label class="zona-unggah">' + ik('unggah') + '<span>Unggah gambar QRIS</span><input type="file" accept="image/*" hidden id="inQris"></label>' +
@@ -236,6 +236,12 @@
           if (!tugas.length) { Toast.tampil('Tidak ada yang berubah.', 'info'); return; }
           t.disabled = true;
           tugas.reduce(function (p, f) { return p.then(f); }, Promise.resolve()).then(function () { U.$('#aiKey', ctx.el).value = ''; Toast.tampil('Kunci AI tersimpan', 'ok'); Q('admin.pengaturan', {}, { paksa: true }).then(function () { R.muatUlang(); }); }, function (e) { t.disabled = false; Toast.galat(e); });
+        });
+        ctx.aksi('ujiAI', function (t) {
+          var w = U.$('#hasilUjiAI', ctx.el); t.disabled = true; w.innerHTML = '<div class="baris redup kecil"><span class="putar"></span> Menghubungi Gemini…</div>';
+          API.panggil('admin.ai.uji', {}, { bukanTulis: true, diam: true }).then(function (h) {
+            t.disabled = false; w.innerHTML = '<div class="kartu teal rapat baris kecil">' + ik('centang') + '<span><b>Kunci AI berfungsi.</b> Model ' + esc(h.model) + ' menjawab "' + esc(h.jawaban) + '" dalam ' + (h.ms / 1000).toFixed(1) + ' dtk.</span></div>';
+          }, function (e) { t.disabled = false; w.innerHTML = '<div class="kartu rapat baris kecil" style="background:var(--err-muda);color:var(--err-teks);border-color:#FECACA">' + ik('awas') + '<span></span></div>'; w.querySelector('span').textContent = e.message; });
         });
         ctx.aksi('simpan', function (t) {
           var set = {}; ['kuota_gratis', 'nominal_donasi', 'bank_nama', 'rekening_no', 'rekening_nama', 'wa_admin', 'nama_aplikasi'].forEach(function (k) { set[k] = v(k); });

@@ -56,8 +56,8 @@ Waktu pengerjaan: ±45–60 menit. Kerjakan di laptop.
 
 1. Buka `https://USERNAME.github.io/koreksipg/#/admin/masuk`, lalu masuk dengan sandi admin dari langkah A6.
 2. **Pengaturan → Kunci AI (Gemini)**:
-   - Buat API key gratis di <https://aistudio.google.com/apikey>, tempel, lalu **Simpan Kunci AI**.
-   - Model bawaan: `gemini-2.5-flash`. Ganti bila Google merilis model baru.
+   - Buat API key gratis di <https://aistudio.google.com/apikey>. Kunci baru Google diawali `AQ.`; kunci lama `AIza…` juga diterima. Tempel kuncinya, tekan **Simpan**, lalu **Uji Kunci AI**.
+   - Model bawaan: `gemini-2.5-flash`. Bila uji menyebut model tidak tersedia/kuota 0 (proyek baru tidak selalu mendapat akses ke model lama), ganti kolom **Model** dengan model Gemini *flash* terbaru yang tercantum di AI Studio, lalu uji lagi.
 3. **Pengaturan**: isi kuota gratis, nominal donasi, bank, no. rekening, atas nama, dan **No. WhatsApp Admin** (format `62812…`), lalu **Simpan Pengaturan**. Unggah gambar QRIS bila ada.
 4. **Keamanan**: ganti sandi admin (minimal 10 karakter, berisi huruf dan angka).
 5. Bagikan alamat situs ke guru, misalnya lewat grup WhatsApp. Guru cukup mengisi nama dan sekolah.
@@ -122,7 +122,8 @@ Impor aman diulang tanpa data dobel. Sumber hanya dibaca. Setelah menambah kolom
 | "Konfigurasi belum lengkap" | `js/config.js` masih berisi alamat contoh. Isi URL `/exec`, lalu push ulang. |
 | "Server membalas tidak valid" | URL harus berakhiran `/exec`, dan akses deployment harus **Siapa saja**. |
 | "Kunci AI belum diisi admin" | Isi Gemini API key di Pengaturan admin. |
-| "Kunci AI atau nama model ditolak (400/403)" | Periksa API key dan nama model di Pengaturan. |
+| "Kunci AI ditolak Google (401/403)" | Buat kunci baru di AI Studio (format `AQ.` didukung), simpan, lalu tekan **Uji Kunci AI**. |
+| "Model … tidak tersedia (kuota 0)" / "tidak ditemukan" | Ganti kolom **Model** di Pengaturan dengan model Gemini flash terbaru dari AI Studio, lalu uji lagi. |
 | "Batas pemakaian AI sedang penuh" | Kuota gratis Gemini per menit tercapai. Tunggu 1 menit. |
 | Foto "buram/terpotong" | Foto ulang dengan cahaya cukup, lembar tegak, dan 4 tanda sudut terlihat. Kuota tidak berkurang. |
 | Kamera tidak menyala | Izinkan akses kamera di browser, atau pakai tombol **Ambil Foto dengan Kamera HP** / **Galeri**. Situs harus HTTPS. |
